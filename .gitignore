@@ -1,0 +1,9 @@
+lost.txt
+found.txt
+findly_server
+lost_found
+lost_found.dSYM/
+*.o
+.DS_Store
+.env
+.vscode/

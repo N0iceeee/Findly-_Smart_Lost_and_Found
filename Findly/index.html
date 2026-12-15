@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Findly | Smart Lost & Found</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">✦</div>
+            <span>findly<span class="dot">.</span></span>
+        </div>
+
+        <p class="menu-title">MENU</p>
+
+        <nav>
+            <button class="nav-link active" onclick="showPage('dashboard', this)">⌂ Dashboard</button>
+            <button class="nav-link" onclick="showPage('lost', this)">⌕ Lost Items</button>
+            <button class="nav-link" onclick="showPage('found', this)">✧ Found Items</button>
+            <button class="nav-link" onclick="showPage('matches', this)">♡ Matching Items</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <div class="help-icon">♡</div>
+                <h3>Lost something?</h3>
+                <p>Don't worry. Let's help you find it!</p>
+                <button onclick="openModal('Lost')">Report an item →</button>
+            </div>
+            <p class="sidebar-footer">Made with care · Findly 2026</p>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <p class="welcome">YOUR CAMPUS COMPANION</p>
+                <h2 id="pageHeading">Good day! <span>☀️</span></h2>
+            </div>
+            <button class="report-btn" onclick="openModal('Lost')">＋ Report an item</button>
+        </header>
+
+        <section id="dashboard" class="page active-page">
+
+            <div class="hero">
+                <div>
+                    <p class="hero-small">A LITTLE HELP GOES A LONG WAY</p>
+                    <h1>Lost something?<br>Let's find it <span>together.</span></h1>
+                    <p class="hero-text">A smarter way to reconnect lost belongings with their owners.</p>
+                    <button onclick="openModal('Lost')" class="hero-btn">Report Lost Item ↗</button>
+                </div>
+                <div class="hero-art">🔎<div class="sparkle">✦</div></div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card lavender">
+                    <div class="stat-top"><span>Lost Items</span><span>⌕</span></div>
+                    <h2 id="lostCount">0</h2>
+                    <p>Items reported missing</p>
+                </div>
+                <div class="stat-card mint">
+                    <div class="stat-top"><span>Found Items</span><span>✧</span></div>
+                    <h2 id="foundCount">0</h2>
+                    <p>Items waiting for owners</p>
+                </div>
+                <div class="stat-card peach">
+                    <div class="stat-top"><span>Items Returned</span><span>♡</span></div>
+                    <h2 id="returnedCount">0</h2>
+                    <p>Happy reunions!</p>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="panel recent-panel">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">WHAT'S HAPPENING</p>
+                            <h2>Recent activity</h2>
+                        </div>
+                        <button class="text-btn" onclick="showPage('lost')">View all →</button>
+                    </div>
+                    <div id="recentList"></div>
+                </div>
+
+                <div class="panel match-panel">
+                    <div class="match-illustration">♡</div>
+                    <p class="eyebrow">SMART MATCHING</p>
+                    <h2>Something look familiar?</h2>
+                    <p>Check whether a reported lost item matches something someone has found.</p>
+                    <button class="match-btn" onclick="showPage('matches')">Find Matches →</button>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="lost" class="page">
+            <div class="page-intro">
+                <p class="eyebrow">MISSING BELONGINGS</p>
+                <h1>Lost Items <span>⌕</span></h1>
+                <p>Items reported missing on campus.</p>
+            </div>
+            <div class="filter-bar">
+                <input
+                    type="text"
+                    id="lostSearch"
+                    placeholder="🔍 Search lost items..."
+                >
+
+                <select id="lostCategoryFilter">
+                    <option value="">All Categories</option>
+                    <option>Electronics</option>
+                    <option>Personal</option>
+                    <option>Books & Stationery</option>
+                    <option>Bottle</option>
+                    <option>Accessories</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div id="lostList" class="item-grid"></div>
+        </section>
+
+        <section id="found" class="page">
+            <div class="page-intro">
+                <p class="eyebrow">FOUND BELONGINGS</p>
+                <h1>Found Items <span>✧</span></h1>
+                <p>Items waiting to be reunited with their owners.</p>
+            </div>
+            <div class="filter-bar">
+                <input
+                    type="text"
+                    id="foundSearch"
+                    placeholder="🔍 Search found items..."
+                >
+
+                <select id="foundCategoryFilter">
+                    <option value="">All Categories</option>
+                    <option>Electronics</option>
+                    <option>Personal</option>
+                    <option>Books & Stationery</option>
+                    <option>Bottle</option>
+                    <option>Accessories</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div id="foundList" class="item-grid"></div>
+        </section>
+
+        <section id="matches" class="page">
+            <div class="page-intro">
+                <p class="eyebrow">LET'S RECONNECT</p>
+                <h1>Possible Matches <span>♡</span></h1>
+                <p>Lost and found items with matching names and categories.</p>
+            </div>
+            <div id="matchList" class="match-list"></div>
+        </section>
+
+        <footer class="main-footer">
+            Findly · Making lost things found again ♡
+        </footer>
+
+    </main>
+</div>
+
+<!-- REPORT ITEM MODAL -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <button class="close-btn" onclick="closeModal()">×</button>
+        <p class="eyebrow">TELL US ABOUT IT</p>
+        <h2>Report an item</h2>
+        <p class="modal-subtitle">A few details will help us find the right match.</p>
+
+        <form id="itemForm">
+            <label>What would you like to report?</label>
+            <select id="type" required>
+                <option value="Lost">Lost Item</option>
+                <option value="Found">Found Item</option>
+            </select>
+
+            <label>Item name</label>
+            <input type="text" id="name" placeholder="e.g. Black wallet" required>
+
+            <label>Category</label>
+            <select id="category" required>
+                <option value="">Choose a category</option>
+                <option>Electronics</option>
+                <option>Personal</option>
+                <option>Books & Stationery</option>
+                <option>Bottle</option>
+                <option>Accessories</option>
+                <option>Other</option>
+            </select>
+
+            <label>Location</label>
+            <input type="text" id="location" placeholder="Where was it lost or found?" required>
+
+            <label>Date</label>
+            <input type="date" id="date" required>
+
+            <button type="submit" class="submit-btn">Submit Report →</button>
+        </form>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
