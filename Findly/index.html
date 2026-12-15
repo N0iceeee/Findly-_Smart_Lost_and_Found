@@ -43,7 +43,7 @@
         <header class="topbar">
             <div>
                 <p class="welcome">YOUR CAMPUS COMPANION</p>
-                <h2 id="pageHeading">Good day! <span>☀️</span></h2>
+                <h2 id="pageHeading">Good day! ☀️</h2>
             </div>
             <button class="report-btn" onclick="openModal('Lost')">＋ Report an item</button>
         </header>
@@ -101,65 +101,117 @@
 
         </section>
 
+        <!-- LOST ITEMS -->
+
         <section id="lost" class="page">
+
             <div class="page-intro">
                 <p class="eyebrow">MISSING BELONGINGS</p>
                 <h1>Lost Items <span>⌕</span></h1>
                 <p>Items reported missing on campus.</p>
             </div>
-            <div class="filter-bar">
-                <input
-                    type="text"
-                    id="lostSearch"
-                    placeholder="🔍 Search lost items..."
-                >
 
-                <select id="lostCategoryFilter">
-                    <option value="">All Categories</option>
-                    <option>Electronics</option>
-                    <option>Personal</option>
-                    <option>Books & Stationery</option>
-                    <option>Bottle</option>
-                    <option>Accessories</option>
-                    <option>Other</option>
-                </select>
+            <div class="filter-panel">
+                <div class="filter-bar">
+                    <div class="search-wrap">
+                        <span>⌕</span>
+                        <input type="text" id="lostSearch"
+                            placeholder="Search by item, location or category...">
+                    </div>
+
+                    <select id="lostCategoryFilter">
+                        <option value="">All Categories</option>
+                        <option>Electronics</option>
+                        <option>Personal</option>
+                        <option>Books & Stationery</option>
+                        <option>Bottle</option>
+                        <option>Accessories</option>
+                        <option>Other</option>
+                    </select>
+
+                    <button class="clear-filter-btn" onclick="clearFilters('Lost')">
+                        ↻ Reset
+                    </button>
+                </div>
+
+                <p class="results-count" id="lostResultsCount"></p>
             </div>
+
             <div id="lostList" class="item-grid"></div>
+
         </section>
 
+        <!-- FOUND ITEMS -->
+
         <section id="found" class="page">
+
             <div class="page-intro">
                 <p class="eyebrow">FOUND BELONGINGS</p>
                 <h1>Found Items <span>✧</span></h1>
                 <p>Items waiting to be reunited with their owners.</p>
             </div>
-            <div class="filter-bar">
-                <input
-                    type="text"
-                    id="foundSearch"
-                    placeholder="🔍 Search found items..."
-                >
 
-                <select id="foundCategoryFilter">
-                    <option value="">All Categories</option>
-                    <option>Electronics</option>
-                    <option>Personal</option>
-                    <option>Books & Stationery</option>
-                    <option>Bottle</option>
-                    <option>Accessories</option>
-                    <option>Other</option>
-                </select>
+            <div class="filter-panel">
+                <div class="filter-bar">
+                    <div class="search-wrap">
+                        <span>⌕</span>
+                        <input type="text" id="foundSearch"
+                            placeholder="Search by item, location or category...">
+                    </div>
+
+                    <select id="foundCategoryFilter">
+                        <option value="">All Categories</option>
+                        <option>Electronics</option>
+                        <option>Personal</option>
+                        <option>Books & Stationery</option>
+                        <option>Bottle</option>
+                        <option>Accessories</option>
+                        <option>Other</option>
+                    </select>
+
+                    <button class="clear-filter-btn" onclick="clearFilters('Found')">
+                        ↻ Reset
+                    </button>
+                </div>
+
+                <p class="results-count" id="foundResultsCount"></p>
             </div>
+
             <div id="foundList" class="item-grid"></div>
+
         </section>
 
+        <!-- MATCHING ITEMS -->
+
         <section id="matches" class="page">
+
             <div class="page-intro">
                 <p class="eyebrow">LET'S RECONNECT</p>
                 <h1>Possible Matches <span>♡</span></h1>
-                <p>Lost and found items with matching names and categories.</p>
+                <p>Findly intelligently compares lost and found reports.</p>
             </div>
+
+            <div class="match-filter-panel">
+
+                <div class="search-wrap">
+                    <span>⌕</span>
+                    <input type="text" id="matchSearch"
+                        placeholder="Search item names or locations...">
+                </div>
+
+                <select id="matchStrengthFilter">
+                    <option value="">All Match Scores</option>
+                    <option value="strong">Strong Match · 80%+</option>
+                    <option value="good">Good Match · 65–79%</option>
+                    <option value="possible">Possible Match · 50–64%</option>
+                </select>
+
+            </div>
+
+            <p class="results-count" id="matchResultsCount"></p>
+
             <div id="matchList" class="match-list"></div>
+
         </section>
 
         <footer class="main-footer">
@@ -170,14 +222,17 @@
 </div>
 
 <!-- REPORT ITEM MODAL -->
+
 <div class="modal-overlay" id="modal">
     <div class="modal">
         <button class="close-btn" onclick="closeModal()">×</button>
+
         <p class="eyebrow">TELL US ABOUT IT</p>
         <h2>Report an item</h2>
         <p class="modal-subtitle">A few details will help us find the right match.</p>
 
         <form id="itemForm">
+
             <label>What would you like to report?</label>
             <select id="type" required>
                 <option value="Lost">Lost Item</option>
@@ -199,12 +254,14 @@
             </select>
 
             <label>Location</label>
-            <input type="text" id="location" placeholder="Where was it lost or found?" required>
+            <input type="text" id="location"
+                placeholder="Where was it lost or found?" required>
 
             <label>Date</label>
             <input type="date" id="date" required>
 
             <button type="submit" class="submit-btn">Submit Report →</button>
+
         </form>
     </div>
 </div>
