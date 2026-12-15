@@ -613,14 +613,5 @@ document.getElementById("foundCategoryFilter").addEventListener("change", functi
     renderItems("Found", "foundList");
 });
 
-// MATCH SEARCH AND FILTER
-document.getElementById("matchSearch").addEventListener("input", function() {
-    renderMatches();
-});
-
-document.getElementById("matchStrengthFilter").addEventListener("change", function() {
-    renderMatches();
-});
-
 // START APPLICATION
 loadItems();
