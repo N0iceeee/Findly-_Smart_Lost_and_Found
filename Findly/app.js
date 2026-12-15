@@ -1,5 +1,4 @@
-
-const API_URL = "http://localhost:8080/api";
+const API_URL = "https://findly-backend-smk3.onrender.com/api";
 
 let items = [];
 
@@ -82,6 +81,7 @@ function openModal(type) {
     document.getElementById("type").value = type;
 
     const today = new Date();
+
     const localDate = new Date(
         today.getTime() - today.getTimezoneOffset() * 60000
     );
@@ -191,7 +191,7 @@ function renderRecent() {
     `).join("");
 }
 
-// DISPLAY LOST AND FOUND ITEMS WITH SEARCH AND CATEGORY FILTER
+// DISPLAY LOST AND FOUND ITEMS WITH SEARCH AND FILTERS
 function renderItems(type, containerId) {
     const container = document.getElementById(containerId);
 
@@ -203,19 +203,27 @@ function renderItems(type, containerId) {
         ? "lostCategoryFilter"
         : "foundCategoryFilter";
 
-    const searchText = document.getElementById(searchId)?.value
-        .trim()
-        .toLowerCase() || "";
+    const countId = type === "Lost"
+        ? "lostResultsCount"
+        : "foundResultsCount";
+
+    const searchText = document.getElementById(searchId)
+        .value.trim().toLowerCase();
 
     const selectedCategory =
-        document.getElementById(categoryId)?.value || "";
+        document.getElementById(categoryId).value;
 
     const filtered = items.filter(item => {
+
         const matchesType = item.type === type;
 
-        const matchesSearch =
-            item.name.toLowerCase().includes(searchText) ||
-            item.location.toLowerCase().includes(searchText);
+        const searchableText = [
+            item.name,
+            item.location,
+            item.category
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = searchableText.includes(searchText);
 
         const matchesCategory =
             selectedCategory === "" ||
@@ -224,6 +232,9 @@ function renderItems(type, containerId) {
         return matchesType && matchesSearch && matchesCategory;
     });
 
+    document.getElementById(countId).textContent =
+        `Showing ${filtered.length} of ${items.filter(item => item.type === type).length} ${type.toLowerCase()} items`;
+
     if (filtered.length === 0) {
         const hasItemsOfThisType = items.some(
             item => item.type === type
@@ -231,8 +242,9 @@ function renderItems(type, containerId) {
 
         container.innerHTML = `
             <div class="empty">
+                <div class="empty-icon">♡</div>
                 ${hasItemsOfThisType
-                    ? "No items match your search."
+                    ? "No items match your search. Try changing your filters."
                     : `No ${type.toLowerCase()} items reported yet.`}
             </div>
         `;
@@ -273,71 +285,259 @@ function renderItems(type, containerId) {
     `).join("");
 }
 
-// FIND MATCHING ITEMS
+// RESET LOST OR FOUND FILTERS
+function clearFilters(type) {
+    const searchId = type === "Lost"
+        ? "lostSearch"
+        : "foundSearch";
+
+    const categoryId = type === "Lost"
+        ? "lostCategoryFilter"
+        : "foundCategoryFilter";
+
+    document.getElementById(searchId).value = "";
+    document.getElementById(categoryId).value = "";
+
+    renderItems(
+        type,
+        type === "Lost" ? "lostList" : "foundList"
+    );
+}
+
+// CALCULATE HOW SIMILAR TWO ITEM NAMES ARE
+function getNameScore(name1, name2) {
+    const first = name1.toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ").trim();
+
+    const second = name2.toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ").trim();
+
+    if (first === second) return 40;
+
+    if (first.includes(second) || second.includes(first)) {
+        return 32;
+    }
+
+    const firstWords = [...new Set(
+        first.split(/\s+/).filter(Boolean)
+    )];
+
+    const secondWords = [...new Set(
+        second.split(/\s+/).filter(Boolean)
+    )];
+
+    const commonWords = firstWords.filter(
+        word => secondWords.includes(word)
+    );
+
+    if (commonWords.length === 0) return 0;
+
+    const similarity = (2 * commonWords.length) /
+        (firstWords.length + secondWords.length);
+
+    return Math.round(40 * similarity);
+}
+
+// CALCULATE MATCH SCORE OUT OF 100
+function calculateMatchScore(lost, found) {
+    let score = 0;
+
+    const nameScore = getNameScore(lost.name, found.name);
+    score += nameScore;
+
+    const sameCategory =
+        lost.category.toLowerCase() === found.category.toLowerCase();
+
+    if (sameCategory) score += 30;
+
+    const sameLocation =
+        lost.location.trim().toLowerCase() ===
+        found.location.trim().toLowerCase();
+
+    if (sameLocation) score += 20;
+
+    const sameDate = lost.date === found.date;
+
+    if (sameDate) score += 10;
+
+    return {
+        score,
+        nameScore,
+        sameCategory,
+        sameLocation,
+        sameDate
+    };
+}
+
+// FIND AND RANK POSSIBLE MATCHES
 function findMatches() {
     const lostItems = items.filter(
         item => item.type === "Lost" && !item.returned
     );
 
     const foundItems = items.filter(
-        item => item.type === "Found"
+        item => item.type === "Found" && !item.returned
     );
 
     const matches = [];
 
     lostItems.forEach(lost => {
         foundItems.forEach(found => {
-            if (
-                lost.name.toLowerCase() === found.name.toLowerCase() &&
-                lost.category.toLowerCase() === found.category.toLowerCase()
-            ) {
-                matches.push({ lost, found });
+
+            const result = calculateMatchScore(lost, found);
+
+            if (result.nameScore > 0 && result.score >= 50) {
+                matches.push({
+                    lost,
+                    found,
+                    ...result
+                });
             }
+
         });
     });
 
-    return matches;
+    return matches.sort((a, b) => b.score - a.score);
 }
 
-// DISPLAY MATCHES
+// GET MATCH STRENGTH
+function getMatchStrength(score) {
+    if (score >= 80) return "strong";
+    if (score >= 65) return "good";
+    return "possible";
+}
+
+// DISPLAY MATCHES WITH SEARCH AND SCORE FILTERS
 function renderMatches() {
     const container = document.getElementById("matchList");
-    const matches = findMatches();
 
-    if (matches.length === 0) {
+    const searchText = document.getElementById("matchSearch")
+        .value.trim().toLowerCase();
+
+    const selectedStrength =
+        document.getElementById("matchStrengthFilter").value;
+
+    const allMatches = findMatches();
+
+    const filteredMatches = allMatches.filter(match => {
+
+        const searchableText = [
+            match.lost.name,
+            match.lost.location,
+            match.lost.category,
+            match.found.name,
+            match.found.location,
+            match.found.category
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = searchableText.includes(searchText);
+
+        const strength = getMatchStrength(match.score);
+
+        const matchesStrength =
+            selectedStrength === "" ||
+            strength === selectedStrength;
+
+        return matchesSearch && matchesStrength;
+    });
+
+    document.getElementById("matchResultsCount").textContent =
+        `Showing ${filteredMatches.length} of ${allMatches.length} possible matches`;
+
+    if (allMatches.length === 0) {
         container.innerHTML = `
             <div class="empty">
-                <div style="font-size:35px;margin-bottom:10px">♡</div>
+                <div class="empty-icon">♡</div>
                 No matching items found yet.<br>
-                We'll show possible matches when item details match!
+                Findly will show possible matches when item details are similar!
             </div>
         `;
         return;
     }
 
-    container.innerHTML = matches.map(match => `
-        <div class="match-card">
-            <h3>♡ Possible Match Found!</h3>
+    if (filteredMatches.length === 0) {
+        container.innerHTML = `
+            <div class="empty">
+                <div class="empty-icon">⌕</div>
+                No matches found for these filters.<br>
+                Try changing your search or match strength.
+            </div>
+        `;
+        return;
+    }
 
-            <div class="match-details">
+    container.innerHTML = filteredMatches.map(match => {
 
-                <div class="match-side">
-                    <strong>⌕ Lost Item</strong><br>
-                    ${escapeHTML(match.lost.name)}<br>
-                    ${escapeHTML(match.lost.location)}<br>
-                    ${escapeHTML(match.lost.date)}
+        const strength = getMatchStrength(match.score);
+
+        const strengthLabel = {
+            strong: "Strong Match",
+            good: "Good Match",
+            possible: "Possible Match"
+        };
+
+        return `
+            <div class="match-card">
+
+                <div class="match-card-top">
+                    <h3>♡ ${strengthLabel[strength]}</h3>
+
+                    <span class="match-score ${strength}">
+                        ${match.score}% Match
+                    </span>
                 </div>
 
-                <div class="match-side found-side">
-                    <strong>✧ Found Item</strong><br>
-                    ${escapeHTML(match.found.name)}<br>
-                    ${escapeHTML(match.found.location)}<br>
-                    ${escapeHTML(match.found.date)}
+                <div class="match-progress">
+                    <div class="match-progress-fill ${strength}"
+                        style="width: ${match.score}%">
+                    </div>
                 </div>
+
+                <div class="match-details">
+
+                    <div class="match-side">
+                        <strong>⌕ Lost Item</strong><br>
+
+                        ${escapeHTML(match.lost.name)}<br>
+                        Location: ${escapeHTML(match.lost.location)}<br>
+                        Date: ${escapeHTML(match.lost.date)}
+
+                        <div class="match-category">
+                            Category: ${escapeHTML(match.lost.category)}
+                        </div>
+                    </div>
+
+                    <div class="match-side found-side">
+                        <strong>✧ Found Item</strong><br>
+
+                        ${escapeHTML(match.found.name)}<br>
+                        Location: ${escapeHTML(match.found.location)}<br>
+                        Date: ${escapeHTML(match.found.date)}
+
+                        <div class="match-category">
+                            Category: ${escapeHTML(match.found.category)}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="match-breakdown">
+                    <strong>Match breakdown</strong><br>
+
+                    Name: ${match.nameScore}/40 ·
+                    Category: ${match.sameCategory ? "30/30" : "0/30"} ·
+                    Location: ${match.sameLocation ? "20/20" : "0/20"} ·
+                    Date: ${match.sameDate ? "10/10" : "0/10"}
+                </div>
+
+                <small class="match-note">
+                    Suggested match only. Please confirm that the item
+                    is actually the same before arranging its return.
+                </small>
 
             </div>
-        </div>
-    `).join("");
+        `;
+    }).join("");
 }
 
 // NAVIGATION BETWEEN PAGES
@@ -395,21 +595,31 @@ function renderAll() {
     renderMatches();
 }
 
-// SEARCH AND CATEGORY FILTERS
-document.getElementById("lostSearch")?.addEventListener("input", function() {
+// LOST SEARCH AND FILTER
+document.getElementById("lostSearch").addEventListener("input", function() {
     renderItems("Lost", "lostList");
 });
 
-document.getElementById("lostCategoryFilter")?.addEventListener("change", function() {
+document.getElementById("lostCategoryFilter").addEventListener("change", function() {
     renderItems("Lost", "lostList");
 });
 
-document.getElementById("foundSearch")?.addEventListener("input", function() {
+// FOUND SEARCH AND FILTER
+document.getElementById("foundSearch").addEventListener("input", function() {
     renderItems("Found", "foundList");
 });
 
-document.getElementById("foundCategoryFilter")?.addEventListener("change", function() {
+document.getElementById("foundCategoryFilter").addEventListener("change", function() {
     renderItems("Found", "foundList");
+});
+
+// MATCH SEARCH AND FILTER
+document.getElementById("matchSearch").addEventListener("input", function() {
+    renderMatches();
+});
+
+document.getElementById("matchStrengthFilter").addEventListener("change", function() {
+    renderMatches();
 });
 
 // START APPLICATION
